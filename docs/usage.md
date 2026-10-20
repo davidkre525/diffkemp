@@ -74,9 +74,12 @@ In this case, the path to the file should be given in place of `PROJ_DIR`.
 DiffKemp can also compare the semantics of a function while a chosen
 parameter is set to a constant value. This method of comparison is
 invoked by adding an entry to `SYMBOL_LIST` in the format
-`symbol:index:value`, where `index` is the index of a parameter in the
-function signature and `value` is the constant value that will replace
-all occurrences of the parameter in the function body.
+`symbol:index:value_1,value_2,...value_n`, where `index` is the index
+of a parameter in the function signature and `value_i` is the constant
+value that will replace all occurrences of the parameter in the function
+body. If `n` is greater then one, the function is compared with all
+provided values separately and is considered equal only if result of
+each of these separate comparisons is equal.
 
 ### b) `build-kernel`: snapshot generation from the Linux kernel
 

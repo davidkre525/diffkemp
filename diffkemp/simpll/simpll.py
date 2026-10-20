@@ -207,7 +207,7 @@ def run_simpll(first, second, fun_first, fun_second, var, config, suffix=None,
                     # Create the vertex from the result and insert it into
                     # the graph.
                     vertex = ComparisonGraph.Vertex.from_yaml(
-                        fun_result, var, None, result_graph)
+                        fun_result, var, fixed_params, result_graph)
                     # Prefer pointed name to ensure that a difference
                     # contaning the variant function as either the left or
                     # the right side has its name in the key.

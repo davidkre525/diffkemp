@@ -20,6 +20,24 @@ def read_symbol_list(list_path):
                 (symbol[0].isalpha() or symbol[0] == "_")]
 
 
+def parse_symbol(symbol_list_entry):
+    """
+    Get symbol and possibly fixed parameter from entry in symbol list.
+    The entry should be in one of these formats:
+    symbol
+    symbol:index:value1,value2,..
+    There could be 1 or more values
+    """
+    if ":" in symbol_list_entry:
+        symbol, fixed_index, fixed_values = symbol_list_entry.split(":")
+        if "," in fixed_values:
+            fixed_values = fixed_values.split(",")
+        else:
+            fixed_values = [fixed_values]
+        return symbol, int(fixed_index), [int(val) for val in fixed_values]
+    return symbol_list_entry, -1, []
+
+
 def generate_from_function_list(snapshot, fun_list):
     """
     Generate a snapshot from a list of functions.
@@ -30,15 +48,9 @@ def generate_from_function_list(snapshot, fun_list):
                      present, these are added into the snapshot with empty
                      module entry.
     """
-    for symbol in fun_list:
+    for symbol_list_entry in fun_list:
         try:
-            if ":" in symbol:
-                symbol, fixed_index, fixed_val = symbol.split(":")
-                fixed_index = int(fixed_index)
-                fixed_val = int(fixed_val)
-            else:
-                fixed_index = -1
-                fixed_val = 0
+            symbol, fixed_index, fixed_values = parse_symbol(symbol_list_entry)
 
             sys.stdout.write("{}: ".format(symbol))
             sys.stdout.flush()
@@ -53,13 +65,13 @@ def generate_from_function_list(snapshot, fun_list):
                                  tag=None,
                                  group=None,
                                  fixed_param_index=fixed_index,
-                                 fixed_param_value=fixed_val)
+                                 fixed_param_values=fixed_values)
                 sys.stdout.write(os.path.relpath(
                     llvm_mod.llvm, snapshot.source_tree.source_dir))
                 if fixed_index != -1:
                     sys.stdout.write(" (value of parameter {} "
                                      "fixed to {})".format(fixed_index,
-                                                           fixed_val))
+                                                           fixed_values))
                 print()
             elif llvm_mod.has_global(symbol):
                 print()
@@ -74,7 +86,6 @@ def generate_from_function_list(snapshot, fun_list):
 
 
 def add_funcs_for_globvar(snapshot, name, data, skip_fun=None):
-    functions_added = False
     if not data:
         return False
 

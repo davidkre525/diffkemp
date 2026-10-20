@@ -186,22 +186,30 @@ class SnapshotComparator:
         glob_var = LlvmParam(old_fun_desc.glob_var) \
             if old_fun_desc.glob_var else None
 
+        # we want to iterate over all fixed values, even the default one
+        fixed_values = old_fun_desc.fixed_param_values if \
+            old_fun_desc.fixed_param_values != [] else [0]
+
         # Run the semantic diff
-        fun_result = functions_diff(
-            mod_first=old_fun_desc.mod, mod_second=new_fun_desc.mod,
-            fun_first=fun, fun_second=fun,
-            glob_var=glob_var, config=self.config,
-            prev_result_graph=group_info.result_graph,
-            function_cache=group_info.cache,
-            module_cache=group_info.module_cache,
-            modules_to_cache=group_info.modules_to_cache,
-            fixed_params=(old_fun_desc.fixed_param_index,
-                          new_fun_desc.fixed_param_index,
-                          old_fun_desc.fixed_param_value,
-                          new_fun_desc.fixed_param_value))
+        for val in fixed_values:
+            fixed_params = (old_fun_desc.fixed_param_index,
+                            new_fun_desc.fixed_param_index,
+                            val, val)
+            fun_result = functions_diff(
+                mod_first=old_fun_desc.mod, mod_second=new_fun_desc.mod,
+                fun_first=fun, fun_second=fun,
+                glob_var=glob_var, config=self.config,
+                prev_result_graph=group_info.result_graph,
+                function_cache=group_info.cache,
+                module_cache=group_info.module_cache,
+                modules_to_cache=group_info.modules_to_cache,
+                fixed_params=fixed_params)
+            if fun_result.kind != Result.Kind.EQUAL:
+                fun_result.fixed_params = fixed_params
+                break
+
         group_info.result_graph = fun_result.graph
         fun_result.glob_var = old_fun_desc.glob_var
-
         self._handle_fun_result(fun_result, fun, old_fun_desc, group_info)
         self._cleanup_modules(old_fun_desc, new_fun_desc)
 

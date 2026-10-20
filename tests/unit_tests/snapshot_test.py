@@ -51,13 +51,13 @@ def test_load_snapshot_from_dir_functions():
           list_kind: function
           list:
           - fixed_index: -1
-            fixed_val: 0
+            fixed_val: []
             glob_var: null
             llvm: net/core/skbuff.ll
             name: ___pskb_trim
             tag: null
           - fixed_index: -1
-            fixed_val: 0
+            fixed_val: []
             glob_var: null
             llvm: mm/page_alloc.ll
             name: __alloc_pages_nodemask
@@ -116,7 +116,7 @@ def test_load_snapshot_from_dir_sysctls():
           list:
           - functions:
             - fixed_index: -1
-              fixed_val: 0
+              fixed_val: []
               glob_var: null
               llvm: kernel/sched/fair.ll
               name: sched_proc_update_handler
@@ -124,7 +124,7 @@ def test_load_snapshot_from_dir_sysctls():
             sysctl: kernel.sched_latency_ns
           - functions:
             - fixed_index: -1
-              fixed_val: 0
+              fixed_val: []
               glob_var: null
               llvm: kernel/sysctl.ll
               name: proc_dointvec_minmax
@@ -383,7 +383,7 @@ def test_to_yaml_sysctls():
                 "glob_var": None,
                 "tag": "proc handler",
                 "fixed_index": -1,
-                "fixed_val": 0
+                "fixed_val": []
             }
         elif g["sysctl"] == "kernel.timer_migration":
             assert g["functions"][0] == {
@@ -392,5 +392,5 @@ def test_to_yaml_sysctls():
                 "glob_var": None,
                 "tag": "proc handler",
                 "fixed_index": -1,
-                "fixed_val": 0
+                "fixed_val": []
             }

@@ -35,12 +35,12 @@ class Snapshot:
         """
 
         def __init__(self, mod, glob_var, tag,
-                     fixed_param_index, fixed_param_value):
+                     fixed_param_index, fixed_param_values):
             self.mod = mod
             self.glob_var = glob_var
             self.tag = tag
             self.fixed_param_index = fixed_param_index
-            self.fixed_param_value = fixed_param_value
+            self.fixed_param_values = fixed_param_values
 
     class FunctionGroup:
         """
@@ -135,7 +135,7 @@ class Snapshot:
             snapshot_yaml.write(self.to_yaml())
 
     def add_fun(self, name, llvm_mod, glob_var=None, tag=None, group=None,
-                fixed_param_index=-1, fixed_param_value=0):
+                fixed_param_index=-1, fixed_param_values=[]):
         """
         Add function to the function list.
         :param name: Name of the function.
@@ -146,13 +146,14 @@ class Snapshot:
         :param group: Group to put the function to.
         :param fixed_param_index: Index of parameter to be replaced with
         constant.
-        :param fixed_param_value: Constant value for replacing parameter.
+        :param fixed_param_value: List of constant values for replacing
+        parameter.
         """
         if group not in self.fun_groups:
             self.fun_groups[group] = self.FunctionGroup()
         self.fun_groups[group].functions[name] = \
             self.FunctionDesc(llvm_mod, glob_var, tag, fixed_param_index,
-                              fixed_param_value)
+                              fixed_param_values)
 
     def modules(self):
         """
@@ -283,7 +284,7 @@ class Snapshot:
                 "glob_var": fun_desc.glob_var,
                 "tag": fun_desc.tag,
                 "fixed_index": fun_desc.fixed_param_index,
-                "fixed_val": fun_desc.fixed_param_value
+                "fixed_val": fun_desc.fixed_param_values
             } for fun_name, fun_desc in g.functions.items()]
         } for group_name, g in self.fun_groups.items()
         ]

@@ -45,6 +45,7 @@
 #include <llvm/Transforms/Scalar/DCE.h>
 #include <llvm/Transforms/Scalar/InstSimplifyPass.h>
 #include <llvm/Transforms/Scalar/LowerExpectIntrinsic.h>
+#include <llvm/Transforms/Scalar/SimplifyCFG.h>
 /// Preprocessing functions run on each module at the beginning.
 /// The following transformations are applied:
 /// 1. Slicing of program w.r.t. to the value of some global variable.
@@ -76,11 +77,6 @@ void preprocessModule(Module &Mod,
         fpm.run(*Main, fam, Var);
     }
 
-    if (Mod.getNamedMetadata("preprocessed")) {
-        // Module was already preprocessed
-        return;
-    }
-
     // Function passes
     // FixParameterPass is applied only to Main function, unlike any other pass
     if (FixedParamIndex >= 0 && Main) {
@@ -92,7 +88,13 @@ void preprocessModule(Module &Mod,
         fpmFixed.addPass(FixParameterPass{
                 static_cast<unsigned>(FixedParamIndex), FixedParamValue});
         fpmFixed.addPass(InstSimplifyPass{});
+        fpmFixed.addPass(SimplifyCFGPass{});
         fpmFixed.run(*Main, famFixed);
+    }
+
+    if (Mod.getNamedMetadata("preprocessed")) {
+        // Module was already preprocessed
+        return;
     }
 
     FunctionPassManager fpm;

@@ -393,7 +393,9 @@ class ComparisonGraph:
         the edge used to get to its vertex in the BFS algorithm is recorded, so
         the parent vertex and the call site can be retrieved.
         """
-        start_fun = self[(start_fun_name, glob_var, fixed_params)]
+        start_fun = self[
+            ComparisonGraph.DictKey(start_fun_name, glob_var, fixed_params)
+        ]
         original_source_files = start_fun.files
         visited = set()
         queue = deque()

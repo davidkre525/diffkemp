@@ -267,7 +267,9 @@ def functions_diff(mod_first, mod_second,
             curr_result_graph.graph_to_fun_pair_list(fun_first, fun_second,
                                                      config.full_diff,
                                                      glob_var_name,
-                                                     glob_var_name)
+                                                     glob_var_name,
+                                                     fixed_params,
+                                                     fixed_params)
 
         mod_first.restore_unlinked_llvm()
         mod_second.restore_unlinked_llvm()
